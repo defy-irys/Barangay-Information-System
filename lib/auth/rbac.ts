@@ -24,11 +24,15 @@ export type AdminPermission =
   | "system:settings:manage";
 
 export const ADMIN_ROLE_IDS = [
+  "barangay-encoder",
+  "dilg-city-municipality-focal-person",
+  "dilg-huc-system-administrator",
+  "dilg-provincial-system-administrator",
+  "dilg-provincial-focal-person",
+  "dilg-regional-system-administrator",
+  "dilg-regional-focal-person",
   "system-administrator",
-  "punong-barangay",
-  "barangay-secretary",
-  "lupon-secretary",
-  "vaw-desk-officer",
+  "program-administrator",
 ] as const;
 
 export type AdminRoleId = (typeof ADMIN_ROLE_IDS)[number];
@@ -57,11 +61,70 @@ function modulePermission<M extends AdminModuleId, A extends PermissionAction>(
 const allModuleReadPermissions = ADMIN_MODULES.map(({ id }) =>
   modulePermission(id, "read"),
 );
+const barangayEncoderPermissions: AdminPermission[] = [
+  "overview:read",
+  "inhabitants:read",
+  "inhabitants:create",
+  "inhabitants:update",
+  "certifications:read",
+  "certifications:create",
+  "helpdesk:read",
+  "helpdesk:create",
+  "helpdesk:update",
+  "institutions:read",
+];
+const systemAdministratorPermissions: AdminPermission[] = [
+  ...allModuleReadPermissions,
+  "system:users:manage",
+];
 
 export const ADMIN_PROFILES: Record<AdminRoleId, AdminProfile> = {
+  "barangay-encoder": {
+    name: "Users / Encoders",
+    title: "Barangay Officials",
+    summary:
+      "Create and maintain assigned barangay records and submit operational requests.",
+    permissions: barangayEncoderPermissions,
+  },
+  "dilg-city-municipality-focal-person": {
+    name: "DILG City/Municipality LGU-BIMS/BIS Focal Person",
+    title: "C/MLGOO",
+    summary: "Review BIMS/BIS records for assigned barangay scopes.",
+    permissions: allModuleReadPermissions,
+  },
+  "dilg-huc-system-administrator": {
+    name: "DILG HUC System Administrator",
+    title: "Designated LGUSS Technical Personnel",
+    summary: "Review assigned data and manage local system user access.",
+    permissions: systemAdministratorPermissions,
+  },
+  "dilg-provincial-system-administrator": {
+    name: "DILG Provincial System Administrator",
+    title: "Designated LGUSS Technical Personnel",
+    summary: "Review assigned data and manage provincial system user access.",
+    permissions: systemAdministratorPermissions,
+  },
+  "dilg-provincial-focal-person": {
+    name: "DILG Provincial LGUSS-BIMS/BIS Focal Person",
+    title: "Provincial Office",
+    summary: "Review BIMS/BIS records for assigned barangay scopes.",
+    permissions: allModuleReadPermissions,
+  },
+  "dilg-regional-system-administrator": {
+    name: "DILG Regional System Administrator",
+    title: "RICTU",
+    summary: "Review assigned data and manage regional system user access.",
+    permissions: systemAdministratorPermissions,
+  },
+  "dilg-regional-focal-person": {
+    name: "DILG Regional LGUSS-BIMS/BIS Focal Person",
+    title: "Regional Office",
+    summary: "Review BIMS/BIS records for assigned barangay scopes.",
+    permissions: allModuleReadPermissions,
+  },
   "system-administrator": {
     name: "System Administrator",
-    title: "Accounts & configuration",
+    title: "ISTMS",
     summary: "Manage system settings and user access; operational data is read-only.",
     permissions: [
       ...allModuleReadPermissions,
@@ -69,71 +132,11 @@ export const ADMIN_PROFILES: Record<AdminRoleId, AdminProfile> = {
       "system:settings:manage",
     ],
   },
-  "punong-barangay": {
-    name: "Punong Barangay",
-    title: "Executive oversight",
-    summary: "Review barangay operations and approve designated issuances.",
-    permissions: [
-      "overview:read",
-      "inhabitants:read",
-      "certifications:read",
-      "certifications:approve",
-      "helpdesk:read",
-      "helpdesk:approve",
-      "assets:read",
-      "disaster:read",
-      "disaster:approve",
-      "gad:read",
-      "ordinances:read",
-      "ordinances:approve",
-      "portal:read",
-      "development:read",
-      "development:approve",
-      "institutions:read",
-      "financials:read",
-      "financials:approve",
-    ],
-  },
-  "barangay-secretary": {
-    name: "Barangay Secretary",
-    title: "Records & certificates",
-    summary: "Maintain resident records and process certificates and official records.",
-    permissions: [
-      "overview:read",
-      "inhabitants:read",
-      "inhabitants:create",
-      "inhabitants:update",
-      "certifications:read",
-      "certifications:create",
-      "helpdesk:read",
-      "helpdesk:create",
-      "ordinances:read",
-      "ordinances:create",
-      "institutions:read",
-    ],
-  },
-  "lupon-secretary": {
-    name: "Lupon Secretary",
-    title: "Mediation records",
-    summary: "Register and update mediation cases and hearing records.",
-    permissions: [
-      "overview:read",
-      "helpdesk:read",
-      "helpdesk:create",
-      "helpdesk:update",
-    ],
-  },
-  "vaw-desk-officer": {
-    name: "VAW Desk Officer",
-    title: "Restricted case handling",
-    summary: "Handle VAWC records with access limited to the designated desk.",
-    permissions: [
-      "overview:read",
-      "helpdesk:read",
-      "vawc:read",
-      "vawc:create",
-      "vawc:update",
-    ],
+  "program-administrator": {
+    name: "Program Administrator",
+    title: "Program oversight",
+    summary: "Review program data across assigned barangay scopes.",
+    permissions: allModuleReadPermissions,
   },
 };
 

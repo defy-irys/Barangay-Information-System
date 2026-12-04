@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test tests/auth-authorization.test.ts tests/resident-validation.test.ts tests/ordinance-content-sanitization.test.ts"
+    "test": "tsx --test tests/auth-authorization.test.ts tests/resident-validation.test.ts tests/ordinance-content-sanitization.test.ts tests/security-controls.test.ts"
   },
   "dependencies": {
     "isomorphic-dompurify": "^4.9.0",

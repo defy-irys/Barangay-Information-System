@@ -4,7 +4,7 @@ CREATE TABLE admin_users (
   email VARCHAR(254) NOT NULL UNIQUE,
   display_name VARCHAR(120) NOT NULL,
   password_hash VARCHAR(255) NULL,
-  role VARCHAR(32) NOT NULL,
+  role VARCHAR(64) NOT NULL,
   is_active SMALLINT NOT NULL DEFAULT 1,
   created_at_ms BIGINT NOT NULL,
   updated_at_ms BIGINT NOT NULL,
@@ -12,11 +12,15 @@ CREATE TABLE admin_users (
     CHECK (email = LOWER(email)),
   CONSTRAINT chk_admin_users_role
     CHECK (role IN (
+      'barangay-encoder',
+      'dilg-city-municipality-focal-person',
+      'dilg-huc-system-administrator',
+      'dilg-provincial-system-administrator',
+      'dilg-provincial-focal-person',
+      'dilg-regional-system-administrator',
+      'dilg-regional-focal-person',
       'system-administrator',
-      'punong-barangay',
-      'barangay-secretary',
-      'lupon-secretary',
-      'vaw-desk-officer'
+      'program-administrator'
     )),
   CONSTRAINT chk_admin_users_active
     CHECK (is_active IN (0, 1))

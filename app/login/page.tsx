@@ -24,12 +24,13 @@ interface AuthCapabilities {
   hostTrusted: boolean;
   oidcConfigured: boolean;
   oidcPartiallyConfigured: boolean;
+  oidcMfaConfigured: boolean;
   credentialsEnabled: boolean;
 }
 
 export default function AdminLoginPage() {
   const [selectedRole, setSelectedRole] =
-    useState<AdminRoleId>("barangay-secretary");
+    useState<AdminRoleId>("barangay-encoder");
   const [authCapabilities, setAuthCapabilities] =
     useState<AuthCapabilities | null>(null);
   const [authSetupError, setAuthSetupError] = useState<string | null>(null);
@@ -261,8 +262,11 @@ export default function AdminLoginPage() {
                       ? "Authentication is not configured. Set AUTH_SECRET and configure an identity provider before enabling sign-in."
                       : !authCapabilities.hostTrusted
                         ? "Set AUTH_TRUST_HOST=true only after the production proxy validates and overwrites Host headers."
+                      : authCapabilities.oidcConfigured &&
+                          !authCapabilities.oidcMfaConfigured
+                        ? "Organization SSO needs an approved MFA method claim before sign-in is enabled."
                       : authCapabilities.oidcConfigured
-                        ? "Organization SSO is configured. Email/password sign-in stays disabled until the database account store is connected."
+                        ? "Organization SSO is configured with MFA enforcement. Email/password sign-in stays disabled until the database account store is connected."
                         : "No sign-in provider is configured. Configure OIDC or connect the database account store before enabling sign-in.")}
               </p>
             </div>
@@ -320,7 +324,8 @@ export default function AdminLoginPage() {
 
             {authCapabilities?.secretConfigured &&
               authCapabilities.hostTrusted &&
-              authCapabilities.oidcConfigured && (
+              authCapabilities.oidcConfigured &&
+              authCapabilities.oidcMfaConfigured && (
                 <button
                   type="button"
                   onClick={handleOidcSignIn}

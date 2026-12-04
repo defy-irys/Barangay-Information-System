@@ -8,7 +8,11 @@ import {
   hasPermission,
   isAdminRoleId,
 } from "@/lib/auth/rbac";
-import { getAuthCapabilities } from "@/lib/auth/provider-configuration";
+import {
+  getAllowedOidcMfaMethods,
+  getAuthCapabilities,
+} from "@/lib/auth/provider-configuration";
+import { hasRequiredOidcMfa } from "@/lib/auth/oidc-mfa";
 
 type AdminOidcProfile = Record<string, unknown> & {
   sub: string;
@@ -25,6 +29,7 @@ function getOidcProvider(): OIDCConfig<AdminOidcProfile> | null {
 
   if (
     !capabilities.oidcConfigured ||
+    !capabilities.oidcMfaConfigured ||
     !capabilities.secretConfigured ||
     !capabilities.hostTrusted ||
     !issuer ||
@@ -47,11 +52,13 @@ function getOidcProvider(): OIDCConfig<AdminOidcProfile> | null {
 
   const roleClaim = process.env.AUTH_OIDC_ROLE_CLAIM || "role";
   const scopeClaim = process.env.AUTH_OIDC_SCOPE_CLAIM || "barangay_scope_ids";
+  const mfaAmrClaim = process.env.AUTH_OIDC_MFA_AMR_CLAIM || "amr";
   if (
     !/^[A-Za-z0-9._-]+$/.test(roleClaim) ||
-    !/^[A-Za-z0-9._-]+$/.test(scopeClaim)
+    !/^[A-Za-z0-9._-]+$/.test(scopeClaim) ||
+    !/^[A-Za-z0-9._-]+$/.test(mfaAmrClaim)
   ) {
-    throw new Error("OIDC role and barangay scope claims must be single claim names.");
+    throw new Error("OIDC role, scope, and MFA claims must be single claim names.");
   }
 
   return {
@@ -96,11 +103,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: { signIn: "/login" },
   session: { strategy: "jwt", maxAge: 60 * 60 },
   callbacks: {
-    signIn({ user }) {
+    signIn({ user, account, profile }) {
       return Boolean(
+        account?.provider === "barangay-oidc" &&
         user.id &&
           isAdminRoleId(user.role) &&
-          normalizeBarangayScopeIds(user.barangayScopeIds),
+          normalizeBarangayScopeIds(user.barangayScopeIds) &&
+          hasRequiredOidcMfa(
+            profile,
+            process.env.AUTH_OIDC_MFA_AMR_CLAIM || "amr",
+            getAllowedOidcMfaMethods(),
+          ),
       );
     },
     jwt({ token, user }) {

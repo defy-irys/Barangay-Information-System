@@ -5,7 +5,19 @@ export interface AuthCapabilities {
   hostTrusted: boolean;
   oidcConfigured: boolean;
   oidcPartiallyConfigured: boolean;
+  oidcMfaConfigured: boolean;
   credentialsEnabled: false;
+}
+
+export function getAllowedOidcMfaMethods(): string[] {
+  const methods = (process.env.AUTH_OIDC_MFA_AMR_VALUES ?? "")
+    .split(/[\s,]+/)
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+
+  return methods.every((method) => method === "otp" || method === "sms")
+    ? [...new Set(methods)]
+    : [];
 }
 
 export function getAuthCapabilities(): AuthCapabilities {
@@ -23,6 +35,7 @@ export function getAuthCapabilities(): AuthCapabilities {
       process.env.NODE_ENV !== "production",
     oidcConfigured: configuredValues === oidcValues.length,
     oidcPartiallyConfigured: configuredValues > 0 && configuredValues < oidcValues.length,
+    oidcMfaConfigured: getAllowedOidcMfaMethods().length > 0,
     credentialsEnabled: false,
   };
 }

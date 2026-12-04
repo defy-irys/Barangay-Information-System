@@ -11,15 +11,15 @@ import { normalizeBarangayScopeIds } from "../lib/auth/access-attributes";
 const scopeA = "550e8400-e29b-41d4-a716-446655440000";
 const scopeB = "550e8400-e29b-41d4-a716-446655440001";
 
-const secretary: AuthenticatedPrincipal = {
-  userId: "secretary",
-  role: "barangay-secretary",
+const encoder: AuthenticatedPrincipal = {
+  userId: "encoder",
+  role: "barangay-encoder",
   attributes: { barangayScopeIds: [scopeA] },
 };
 
-const vawDeskOfficer: AuthenticatedPrincipal = {
-  userId: "vaw-officer",
-  role: "vaw-desk-officer",
+const focalPerson: AuthenticatedPrincipal = {
+  userId: "dilg-focal",
+  role: "dilg-city-municipality-focal-person",
   attributes: { barangayScopeIds: [scopeA] },
 };
 
@@ -33,16 +33,16 @@ function assertApiError(action: () => unknown, status: number): void {
 
 test("requires both the role permission and matching barangay scope", () => {
   assert.equal(
-    requireResourcePermission(secretary, "inhabitants:read", {
+    requireResourcePermission(encoder, "inhabitants:read", {
       barangayScopeId: scopeA,
       classification: "confidential",
     }),
-    secretary,
+    encoder,
   );
 
   assertApiError(
     () =>
-      requireResourcePermission(secretary, "inhabitants:read", {
+      requireResourcePermission(encoder, "inhabitants:read", {
         barangayScopeId: scopeB,
         classification: "confidential",
       }),
@@ -51,7 +51,7 @@ test("requires both the role permission and matching barangay scope", () => {
 
   assertApiError(
     () =>
-      requireResourcePermission(secretary, "system:users:manage", {
+      requireResourcePermission(encoder, "system:users:manage", {
         barangayScopeId: scopeA,
         classification: "internal",
       }),
@@ -59,29 +59,12 @@ test("requires both the role permission and matching barangay scope", () => {
   );
 });
 
-test("restricts sensitive VAWC records to matching VAWC permissions", () => {
-  assert.equal(
-    requireResourcePermission(vawDeskOfficer, "vawc:read", {
-      barangayScopeId: scopeA,
-      classification: "restricted-vawc",
-    }),
-    vawDeskOfficer,
-  );
-
+test("keeps restricted VAWC records denied until a designated role is provisioned", () => {
   assertApiError(
     () =>
-      requireResourcePermission(vawDeskOfficer, "helpdesk:read", {
+      requireResourcePermission(focalPerson, "vawc:read", {
         barangayScopeId: scopeA,
         classification: "restricted-vawc",
-      }),
-    403,
-  );
-
-  assertApiError(
-    () =>
-      requireResourcePermission(vawDeskOfficer, "vawc:read", {
-        barangayScopeId: scopeA,
-        classification: "confidential",
       }),
     403,
   );
