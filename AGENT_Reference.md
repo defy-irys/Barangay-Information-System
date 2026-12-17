@@ -31,6 +31,9 @@ Do not infer a database/vendor integration that is not present. Do not claim res
 - JWT session strategy has a one-hour maximum age.
 - Persistent credentials are not enabled.
 - A development bypass provider is available only outside `NODE_ENV=production` and unless `AUTH_DEV_BYPASS=false`.
+- Quarter 8 deployment procedures are in `DEPLOYMENT.md`; Netlify config is in `netlify.toml`.
+- `/api/v1/readiness` is public and performs repository-known environment checks; it is not proof of database/OIDC/provider integration.
+- Do not report hosted Netlify, database, MFA, or Cloudflare configuration as active unless separately verified.
 - The login page exposes a small cube at the bottom-right for the development bypass.
 - The bypass identity is `development-bypass`, uses `system-administrator` for session compatibility, and is granted repository-level all-access behavior for non-production requests.
 - The bypass must never be treated as production authentication or authorization.

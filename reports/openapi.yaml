@@ -15,6 +15,14 @@ paths:
       responses:
         "200":
           description: Authentication capabilities
+  /api/v1/readiness:
+    get:
+      summary: Public environment readiness
+      responses:
+        "200":
+          description: Known deployment environment requirements pass
+        "503":
+          description: Deployment environment is not ready
   /api/v1/residents:
     get:
       summary: List residents

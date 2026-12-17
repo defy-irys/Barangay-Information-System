@@ -1,14 +1,19 @@
-import { apiErrorResponse, ApiError, apiSuccessResponse } from "@/lib/backend/api-error";
+import {
+  apiErrorResponse,
+  ApiError,
+  apiSuccessResponse,
+} from "@/lib/backend/api-error";
+import { checkDeploymentEnvironment, currentDeploymentEnvironment } from "@/lib/backend/deployment-environment";
 
 export function GET(): Response {
-  const databaseConfigured = Boolean(process.env.DATABASE_URL);
+  const check = checkDeploymentEnvironment(currentDeploymentEnvironment());
 
-  if (!databaseConfigured) {
+  if (!check.ready) {
     return apiErrorResponse(
       new ApiError(
         503,
         "SERVICE_UNAVAILABLE",
-        "The application is not ready because persistent storage is not configured.",
+        "The application is not ready.",
       ),
     );
   }
@@ -17,5 +22,6 @@ export function GET(): Response {
     status: "ready",
     service: "barangay-information-system",
     apiVersion: 1,
+    environment: check.production ? "production" : "non-production",
   });
 }

@@ -112,7 +112,12 @@ const developmentBypassProvider = isDevelopmentBypassEnabled()
       },
     })
   : null;
-const publicPaths = ["/login", "/api/v1/health", "/api/v1/auth/capabilities"];
+const publicPaths = [
+  "/login",
+  "/api/v1/health",
+  "/api/v1/readiness",
+  "/api/v1/auth/capabilities",
+];
 
 function isPublicPath(pathname: string): boolean {
   return (
