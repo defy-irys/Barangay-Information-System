@@ -1,8 +1,15 @@
 import NextAuth from "next-auth";
 import type { OIDCConfig } from "next-auth/providers";
+import Credentials from "next-auth/providers/credentials";
 import { NextResponse } from "next/server";
 import { normalizeBarangayScopeIds } from "@/lib/auth/access-attributes";
 import { createAdminCredentialsProvider } from "@/lib/auth/credentials-provider";
+import {
+  DEVELOPMENT_BYPASS_PROVIDER_ID,
+  DEVELOPMENT_BYPASS_SCOPE_ID,
+  DEVELOPMENT_BYPASS_USER_ID,
+  isDevelopmentBypassEnabled,
+} from "@/lib/auth/development-bypass";
 import {
   getModuleReadPermissionForPath,
   hasPermission,
@@ -85,6 +92,26 @@ function getOidcProvider(): OIDCConfig<AdminOidcProfile> | null {
 
 const oidcProvider = getOidcProvider();
 const credentialsProvider = createAdminCredentialsProvider(null);
+const developmentBypassProvider = isDevelopmentBypassEnabled()
+  ? Credentials({
+      id: DEVELOPMENT_BYPASS_PROVIDER_ID,
+      name: "Development administrator bypass",
+      credentials: {},
+      authorize() {
+        if (!isDevelopmentBypassEnabled()) {
+          return null;
+        }
+
+        return {
+          id: DEVELOPMENT_BYPASS_USER_ID,
+          name: "Development Administrator (God)",
+          email: "development-bypass@local.invalid",
+          role: "system-administrator",
+          barangayScopeIds: [DEVELOPMENT_BYPASS_SCOPE_ID],
+        };
+      },
+    })
+  : null;
 const publicPaths = ["/login", "/api/v1/health", "/api/v1/auth/capabilities"];
 
 function isPublicPath(pathname: string): boolean {
@@ -97,13 +124,23 @@ function isPublicPath(pathname: string): boolean {
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...(process.env.AUTH_TRUST_HOST === "true" ? { trustHost: true } : {}),
-  providers: oidcProvider
-    ? [credentialsProvider, oidcProvider]
-    : [credentialsProvider],
+  providers: [
+    credentialsProvider,
+    ...(oidcProvider ? [oidcProvider] : []),
+    ...(developmentBypassProvider ? [developmentBypassProvider] : []),
+  ],
   pages: { signIn: "/login" },
   session: { strategy: "jwt", maxAge: 60 * 60 },
   callbacks: {
     signIn({ user, account, profile }) {
+      if (
+        isDevelopmentBypassEnabled() &&
+        account?.provider === DEVELOPMENT_BYPASS_PROVIDER_ID &&
+        user.id === DEVELOPMENT_BYPASS_USER_ID
+      ) {
+        return true;
+      }
+
       return isOidcSignInAllowed({
         provider: account?.provider,
         userId: user.id,
@@ -160,6 +197,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       const user = session?.user;
       const role = user?.role;
+      if (
+        isDevelopmentBypassEnabled() &&
+        user?.id === "development-bypass"
+      ) {
+        return true;
+      }
+
       if (
         !user?.id ||
         !isAdminRoleId(role) ||

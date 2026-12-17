@@ -5,6 +5,7 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import {
   ArrowLeft,
+  Box,
   Check,
   LockKeyhole,
   Shield,
@@ -26,6 +27,7 @@ interface AuthCapabilities {
   oidcPartiallyConfigured: boolean;
   oidcMfaConfigured: boolean;
   credentialsEnabled: boolean;
+  developmentBypassEnabled: boolean;
 }
 
 export default function AdminLoginPage() {
@@ -98,6 +100,18 @@ export default function AdminLoginPage() {
       await signIn("barangay-oidc", { redirectTo: "/" });
     } catch {
       setSignInError("Organization sign-in could not be started.");
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleDevelopmentBypass = async () => {
+    setIsSigningIn(true);
+    setSignInError(null);
+
+    try {
+      await signIn("development-bypass", { redirectTo: "/" });
+    } catch {
+      setSignInError("Development bypass sign-in could not be started.");
       setIsSigningIn(false);
     }
   };
@@ -353,6 +367,19 @@ export default function AdminLoginPage() {
       <footer className="mx-auto max-w-7xl px-5 pb-6 text-center text-[10px] text-slate-400 sm:px-8">
         Barangay Sta. Lucia · Quezon City · BIS v2.5
       </footer>
+
+      {authCapabilities?.developmentBypassEnabled && (
+        <button
+          type="button"
+          onClick={handleDevelopmentBypass}
+          disabled={isSigningIn}
+          aria-label="Development administrator bypass"
+          title="Development administrator bypass"
+          className="fixed bottom-4 right-4 z-50 flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 bg-white text-[#580011] shadow-lg transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <Box className="h-5 w-5" aria-hidden="true" />
+        </button>
+      )}
     </main>
   );
 }

@@ -4,6 +4,10 @@ import {
   type AdminPermission,
   type AdminRoleId,
 } from "./rbac";
+import {
+  DEVELOPMENT_BYPASS_USER_ID,
+  isDevelopmentBypassEnabled,
+} from "./development-bypass";
 
 export interface AuthenticatedPrincipal {
   userId: string;
@@ -31,6 +35,13 @@ export function requirePermission(
     throw new ApiError(401, "UNAUTHENTICATED", "Sign-in is required.");
   }
 
+  if (
+    isDevelopmentBypassEnabled() &&
+    principal.userId === DEVELOPMENT_BYPASS_USER_ID
+  ) {
+    return principal;
+  }
+
   if (!hasPermission(principal.role, permission)) {
     throw new ApiError(403, "FORBIDDEN", "You do not have permission.");
   }
@@ -44,6 +55,13 @@ export function requireResourcePermission(
   resource: ResourceAuthorizationAttributes,
 ): AuthenticatedPrincipal {
   const authorizedPrincipal = requirePermission(principal, permission);
+
+  if (
+    isDevelopmentBypassEnabled() &&
+    authorizedPrincipal.userId === DEVELOPMENT_BYPASS_USER_ID
+  ) {
+    return authorizedPrincipal;
+  }
 
   if (
     !authorizedPrincipal.attributes.barangayScopeIds.includes(

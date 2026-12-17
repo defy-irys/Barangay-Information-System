@@ -7,6 +7,7 @@ export interface AuthCapabilities {
   oidcPartiallyConfigured: boolean;
   oidcMfaConfigured: boolean;
   credentialsEnabled: false;
+  developmentBypassEnabled: boolean;
 }
 
 export function getAllowedOidcMfaMethods(): string[] {
@@ -37,5 +38,8 @@ export function getAuthCapabilities(): AuthCapabilities {
     oidcPartiallyConfigured: configuredValues > 0 && configuredValues < oidcValues.length,
     oidcMfaConfigured: getAllowedOidcMfaMethods().length > 0,
     credentialsEnabled: false,
+    developmentBypassEnabled:
+      process.env.NODE_ENV !== "production" &&
+      process.env.AUTH_DEV_BYPASS !== "false",
   };
 }

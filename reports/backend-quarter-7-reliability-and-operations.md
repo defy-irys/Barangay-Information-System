@@ -1,5 +1,23 @@
 # Backend Quarter 7 - Reliability and Operations
 
+## Implementation status
+
+Quarter 7 has initial liveness/readiness separation:
+
+- `/api/v1/health` remains the public liveness response.
+- `/api/v1/readiness` reports `503 SERVICE_UNAVAILABLE` until `DATABASE_URL` is configured.
+- Readiness uses `Cache-Control: no-store` through the API error helper.
+
+This is an availability gate, not proof that a database adapter, migrations, or repository integration is operational.
+
+## Known remaining work
+
+- Validate repository/provider, identity provider, and key availability independently.
+- Add structured logs and correlation/request IDs.
+- Define timeout/retry/backoff/circuit-break behavior.
+- Add metrics and alerting.
+- Add runbooks and backup/recovery ownership.
+
 ## Objective
 
 Add operational behavior needed for a reliable backend service.
