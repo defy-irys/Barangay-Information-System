@@ -123,6 +123,14 @@ function isPublicPath(pathname: string): boolean {
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  ...(process.env.AUTH_SECRET
+    ? {}
+    : process.env.NODE_ENV !== "production"
+      ? {
+          secret:
+            "bis-development-only-secret-not-for-production-use",
+        }
+      : {}),
   ...(process.env.AUTH_TRUST_HOST === "true" ? { trustHost: true } : {}),
   providers: [
     credentialsProvider,
