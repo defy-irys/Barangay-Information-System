@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ApiError } from "../lib/backend/api-error";
+import {
+  apiErrorResponse,
+  ApiError,
+} from "../lib/backend/api-error";
 import {
   parseResidentListQuery,
   residentCreateSchema,
@@ -64,4 +67,29 @@ test("bounds pagination and reports invalid parameters as a client error", () =>
     () => parseResidentListQuery({ offset: "-1" }),
     (error: unknown) => error instanceof ApiError && error.status === 422,
   );
+});
+
+test("rejects unknown update fields and empty update bodies", () => {
+  assert.equal(
+    residentUpdateSchema.safeParse({
+      lastName: "Santos",
+      unexpectedField: true,
+    }).success,
+    false,
+  );
+  assert.equal(residentUpdateSchema.safeParse({}).success, false);
+});
+
+test("service unavailable responses are non-cacheable and indicate retry timing", () => {
+  const response = apiErrorResponse(
+    new ApiError(
+      503,
+      "SERVICE_UNAVAILABLE",
+      "Resident storage is not configured.",
+    ),
+  );
+
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.equal(response.headers.get("Retry-After"), "60");
 });

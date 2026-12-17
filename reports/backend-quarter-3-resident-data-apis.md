@@ -1,5 +1,13 @@
 # Backend Quarter 3 - Resident Data APIs
 
+## Repository implementation status
+
+Quarter 3 is **contract-ready but not end-to-end operational**. Resident list/create/read/update routes and validation contracts exist, scope/permission checks are present, and unavailable storage fails closed with `503 SERVICE_UNAVAILABLE`. No mock or process-local fallback is used.
+
+The quarter cannot meet its end-to-end completion criteria until a persistent database adapter is connected. The remaining provider/database work is intentionally outside this quarter's repository-only scope.
+
+Repository-side additions currently include non-cacheable `503` responses with retry timing and focused resident validation/error tests.
+
 ## Objective
 
 Make resident list/create/read/update workflows operational end-to-end.

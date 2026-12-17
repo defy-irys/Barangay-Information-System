@@ -25,9 +25,13 @@ export class ApiError extends Error {
 }
 
 export function apiErrorResponse(error: unknown): Response {
-  const headers = { "Cache-Control": "no-store" };
+  const headers: Record<string, string> = { "Cache-Control": "no-store" };
 
   if (error instanceof ApiError) {
+    if (error.status === 503) {
+      headers["Retry-After"] = "60";
+    }
+
     return Response.json(
       {
         error: {
