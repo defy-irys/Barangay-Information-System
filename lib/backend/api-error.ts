@@ -5,7 +5,9 @@ export type ApiErrorCode =
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "CONFLICT"
-  | "SERVICE_UNAVAILABLE";
+  | "SERVICE_UNAVAILABLE"
+  | "UNSUPPORTED_MEDIA_TYPE"
+  | "INTERNAL_ERROR";
 
 export interface ApiValidationIssue {
   path: (string | number)[];
