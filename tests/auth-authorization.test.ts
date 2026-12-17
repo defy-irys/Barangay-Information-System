@@ -7,6 +7,7 @@ import {
   type AuthenticatedPrincipal,
 } from "../lib/auth/authorization-policy";
 import { normalizeBarangayScopeIds } from "../lib/auth/access-attributes";
+import { isOidcSignInAllowed } from "../lib/auth/sign-in-policy";
 
 const scopeA = "550e8400-e29b-41d4-a716-446655440000";
 const scopeB = "550e8400-e29b-41d4-a716-446655440001";
@@ -77,5 +78,46 @@ test("fails closed for missing principals and invalid scope attributes", () => {
   assert.deepEqual(
     normalizeBarangayScopeIds([scopeA.toUpperCase(), scopeA]),
     [scopeA],
+  );
+});
+
+test("OIDC sign-in policy allows only configured MFA for approved OIDC principals", () => {
+  assert.equal(
+    isOidcSignInAllowed({
+      provider: "barangay-oidc",
+      userId: "oidc-user",
+      role: "barangay-encoder",
+      barangayScopeIds: [scopeA],
+      profile: { amr: ["pwd", "otp"] },
+      mfaAmrClaim: "amr",
+      allowedMfaMethods: ["otp", "sms"],
+    }),
+    true,
+  );
+
+  assert.equal(
+    isOidcSignInAllowed({
+      provider: "barangay-oidc",
+      userId: "oidc-user",
+      role: "barangay-encoder",
+      barangayScopeIds: [scopeA],
+      profile: { amr: ["pwd"] },
+      mfaAmrClaim: "amr",
+      allowedMfaMethods: ["otp", "sms"],
+    }),
+    false,
+  );
+
+  assert.equal(
+    isOidcSignInAllowed({
+      provider: "credentials",
+      userId: "credential-user",
+      role: "barangay-encoder",
+      barangayScopeIds: [scopeA],
+      profile: { amr: ["otp"] },
+      mfaAmrClaim: "amr",
+      allowedMfaMethods: ["otp", "sms"],
+    }),
+    false,
   );
 });

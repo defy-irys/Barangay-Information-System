@@ -12,7 +12,7 @@ import {
   getAllowedOidcMfaMethods,
   getAuthCapabilities,
 } from "@/lib/auth/provider-configuration";
-import { hasRequiredOidcMfa } from "@/lib/auth/oidc-mfa";
+import { isOidcSignInAllowed } from "@/lib/auth/sign-in-policy";
 
 type AdminOidcProfile = Record<string, unknown> & {
   sub: string;
@@ -104,17 +104,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: 60 * 60 },
   callbacks: {
     signIn({ user, account, profile }) {
-      return Boolean(
-        account?.provider === "barangay-oidc" &&
-        user.id &&
-          isAdminRoleId(user.role) &&
-          normalizeBarangayScopeIds(user.barangayScopeIds) &&
-          hasRequiredOidcMfa(
-            profile,
-            process.env.AUTH_OIDC_MFA_AMR_CLAIM || "amr",
-            getAllowedOidcMfaMethods(),
-          ),
-      );
+      return isOidcSignInAllowed({
+        provider: account?.provider,
+        userId: user.id,
+        role: user.role,
+        barangayScopeIds: user.barangayScopeIds,
+        profile,
+        mfaAmrClaim: process.env.AUTH_OIDC_MFA_AMR_CLAIM || "amr",
+        allowedMfaMethods: getAllowedOidcMfaMethods(),
+      });
     },
     jwt({ token, user }) {
       if (user) {
