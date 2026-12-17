@@ -5,7 +5,7 @@ This is a fork of the original repository.
 
 ### Requirements
 
-- Node.js 20.9 or later
+- Node.js 22.19 or later
 - npm
 
 ### Install and start

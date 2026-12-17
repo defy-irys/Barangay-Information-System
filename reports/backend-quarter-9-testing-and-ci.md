@@ -12,6 +12,8 @@ The workflow:
 - runs `npm test`,
 - runs `npm run build`.
 
+CI uses Node.js 22.19.0 because the locked `undici@8` dependency requires Node.js `>=22.19.0`. Node 20 is incompatible with that locked dependency and may fail while loading sanitation tests.
+
 Repository-wide ESLint is not added as a required CI gate yet because the existing lint baseline has unresolved errors. This should remain explicit rather than being hidden behind an apparently passing CI configuration.
 
 Current automated tests cover authorization, resident validation, ordinance sanitization, security helpers, and deployment environment checks.
