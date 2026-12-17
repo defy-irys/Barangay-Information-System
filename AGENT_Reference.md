@@ -14,6 +14,7 @@ Do not infer a database/vendor integration that is not present. Do not claim res
 
 - `npm test` runs four focused TypeScript test files through `tsx --test`.
 - `npm run build` performs a Next.js production build.
+- Quarter 9 CI is in `.github/workflows/ci.yml` and runs install, focused tests, and production build; lint is not yet a required gate.
 - `npm run lint` exists, but repository-wide lint was previously failing; do not report it as passing unless rerun successfully.
 - Resident API routes exist under `app/api/v1/residents`.
 - Public health and auth-capabilities routes exist.

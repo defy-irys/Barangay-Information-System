@@ -16,7 +16,8 @@ import {
   Landmark,
   Wallet,
   ChevronRight,
-  Sparkles
+  Sparkles,
+  Radio
 } from "lucide-react";
 
 interface SidebarProps {
@@ -194,7 +195,10 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
           </p>
           <div className="mt-2 pt-2 border-t border-slate-200/70 flex items-center justify-between text-[10px] text-slate-400 font-mono">
             <span>Status: Operational</span>
-            <span className="text-emerald-600 font-semibold">● Live</span>
+            <span className="inline-flex items-center gap-1.5 text-emerald-600 font-semibold">
+              <Radio className="h-3.5 w-3.5" aria-hidden="true" />
+              Live
+            </span>
           </div>
         </div>
       </aside>

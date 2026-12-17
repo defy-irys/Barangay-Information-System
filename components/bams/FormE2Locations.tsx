@@ -16,6 +16,7 @@ import {
   Info,
   Sparkles,
   RefreshCw,
+  Radio,
 } from "lucide-react";
 
 export default function FormE2Locations({
@@ -439,7 +440,10 @@ export default function FormE2Locations({
               <span className="flex items-center gap-1.5">
                 <Info className="h-3.5 w-3.5 text-[#E5A623]" /> Click map canvas to auto-populate GPS coordinates.
               </span>
-              <span className="text-emerald-400 font-mono text-[10px]">● Map Engine Active</span>
+              <span className="inline-flex items-center gap-1.5 text-emerald-400 font-mono text-[10px]">
+                <Radio className="h-3 w-3" aria-hidden="true" />
+                Map Engine Active
+              </span>
             </div>
           </div>
 

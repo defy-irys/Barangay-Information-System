@@ -10,6 +10,7 @@ import {
   TrendingUp,
   Clock,
   CheckCircle2,
+  XCircle,
   AlertCircle,
   Users,
   Package,
@@ -1206,9 +1207,11 @@ function DashboardTab({ bdpData }: { bdpData: BDPData }) {
               { key: 'bdrrmc', label: 'BDRRMC' }
             ].map((item) => (
               <div key={item.key} className="flex items-center gap-2 text-sm">
-                <span className={bdpData.institutions[item.key as keyof typeof bdpData.institutions] ? 'text-emerald-600' : 'text-red-500'}>
-                  {bdpData.institutions[item.key as keyof typeof bdpData.institutions] ? '✅' : '❌'}
-                </span>
+                {bdpData.institutions[item.key as keyof typeof bdpData.institutions] ? (
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-label="Present" />
+                ) : (
+                  <XCircle className="h-4 w-4 text-red-500" aria-label="Not present" />
+                )}
                 <span>{item.label}</span>
               </div>
             ))}
@@ -1745,10 +1748,14 @@ function FormH10({ data, onEdit }: { data: BarangayBasedInstitutions; onEdit: ()
           <div key={inst.key} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="font-medium text-slate-900">{inst.label}</span>
-              <span className={`text-xs px-2 py-0.5 rounded-full ${
+              <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${
                 data[inst.key as keyof BarangayBasedInstitutions] ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
               }`}>
-                {data[inst.key as keyof BarangayBasedInstitutions] ? '✅ Present' : '❌ Not Present'}
+                {data[inst.key as keyof BarangayBasedInstitutions] ? (
+                  <><CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Present</>
+                ) : (
+                  <><XCircle className="h-3.5 w-3.5" aria-hidden="true" /> Not Present</>
+                )}
               </span>
             </div>
             {data[inst.key as keyof BarangayBasedInstitutions] && (
