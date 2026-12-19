@@ -6,13 +6,13 @@
 - Application: Barangay Information System (BIS v2.5) for Barangay Sta. Lucia, Quezon City.
 - Framework: Next.js 16 App Router, React 19, TypeScript.
 - Package manager: npm with `package-lock.json`.
-- Primary local path: `C:\Users\thaddeus\Documents\Barangay-Information-System`.
+- Primary local path: `C:\Users\thaddeus\Documents\Barangay-Information-System`. (Obfuscate)
 
 Do not infer a database/vendor integration that is not present. Do not claim resident persistence or database-backed sign-in is operational unless the repository and environment provide evidence.
 
 ## Verified current setup
 
-- `npm test` runs four focused TypeScript test files through `tsx --test`.
+- `npm test` discovers focused TypeScript test files under `tests/` through `tsx --test`.
 - `npm run build` performs a Next.js production build.
 - Quarter 9 CI is in `.github/workflows/ci.yml` and runs install, focused tests, and production build; lint is not yet a required gate.
 - `npm run lint` exists, but repository-wide lint was previously failing; do not report it as passing unless rerun successfully.
@@ -31,12 +31,12 @@ Do not infer a database/vendor integration that is not present. Do not claim res
 - OIDC uses provider checks and MFA-aware sign-in policy.
 - JWT session strategy has a one-hour maximum age.
 - Persistent credentials are not enabled.
-- A development bypass provider is available only outside `NODE_ENV=production` and unless `AUTH_DEV_BYPASS=false`.
-- Quarter 8 deployment procedures are in `DEPLOYMENT.md`; Netlify config is in `netlify.toml`.
+- A development bypass provider is available only when `NODE_ENV=development` and `AUTH_DEV_BYPASS=true`.
+- Quarter 8 deployment procedures are in `docs/DEPLOYMENT.md`; Netlify config is in `netlify.toml`.
 - `/api/v1/readiness` is public and performs repository-known environment checks; it is not proof of database/OIDC/provider integration.
 - Do not report hosted Netlify, database, MFA, or Cloudflare configuration as active unless separately verified.
 - The login page exposes a small cube at the bottom-right for the development bypass.
-- The bypass identity is `development-bypass`, uses `system-administrator` for session compatibility, and is granted repository-level all-access behavior for non-production requests.
+- The bypass identity is `development-bypass`, uses `system-administrator` for session compatibility, and is granted repository-level all-access behavior only for explicitly enabled local development requests.
 - The bypass must never be treated as production authentication or authorization.
 - Production builds and deployments must have `NODE_ENV=production`; additionally set `AUTH_DEV_BYPASS=false` for defense in depth.
 
@@ -54,7 +54,7 @@ Do not infer a database/vendor integration that is not present. Do not claim res
 - API success/error payloads use `Cache-Control: no-store`.
 - JSON mutation parsing is in `lib/backend/request-validation.ts`.
 - JSON mutation routes require `Content-Type: application/json`.
-- A reviewed route contract is in `reports/openapi.yaml`.
+- A reviewed route contract is in `docs/openapi.yaml`.
 - Resident storage errors are fail-closed and should not use mock/process-local fallback.
 
 ## Persistence status
@@ -76,7 +76,7 @@ Do not infer a database/vendor integration that is not present. Do not claim res
 
 ## Reports
 
-- Backend and security reports are under `reports/`.
+- Backend and security reports are under `docs/`.
 - Backend completion is split into quarters 1–10.
 - Security and sanitation work should not be assumed complete merely because reports mention it.
 
