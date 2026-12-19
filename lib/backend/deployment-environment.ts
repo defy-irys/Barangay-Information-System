@@ -29,10 +29,10 @@ export function checkDeploymentEnvironment(
   if (!environment.AUTH_SECRET) {
     issues.push("AUTH_SECRET is not configured.");
   }
-  if (environment.AUTH_DEV_BYPASS === "true") {
-    issues.push("AUTH_DEV_BYPASS must not be enabled outside a development environment.");
+  const isDevelopment = environment.NODE_ENV === "development";
+  if (environment.AUTH_DEV_BYPASS === "true" && !isDevelopment) {
+    issues.push("AUTH_DEV_BYPASS=true is only permitted when NODE_ENV=development.");
   }
-
   if (production && environment.AUTH_DEV_BYPASS !== "false") {
     issues.push("Production requires AUTH_DEV_BYPASS=false.");
   }

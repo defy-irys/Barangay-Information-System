@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { ApiError } from "./api-error";
 
+const MAX_JSON_BODY_BYTES = 1024 * 1024;
+
 export async function parseJsonBody<Schema extends z.ZodType>(
   request: Request,
   schema: Schema,
@@ -18,11 +20,35 @@ export async function parseJsonBody<Schema extends z.ZodType>(
     );
   }
 
+  const contentLength = request.headers.get("content-length");
+  if (
+    contentLength &&
+    Number.isFinite(Number(contentLength)) &&
+    Number(contentLength) > MAX_JSON_BODY_BYTES
+  ) {
+    throw new ApiError(
+      413,
+      "PAYLOAD_TOO_LARGE",
+      "Request body exceeds the 1 MB limit.",
+    );
+  }
+
   let body: unknown;
 
   try {
-    body = await request.json();
-  } catch {
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_JSON_BODY_BYTES) {
+      throw new ApiError(
+        413,
+        "PAYLOAD_TOO_LARGE",
+        "Request body exceeds the 1 MB limit.",
+      );
+    }
+    body = JSON.parse(rawBody);
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
     throw new ApiError(400, "INVALID_JSON", "Request body must be valid JSON.");
   }
 

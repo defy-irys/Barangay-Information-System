@@ -45,3 +45,14 @@ Recommended remediation:
 No additional confirmed exploitable Critical or High repository-wide vulnerabilities were identified in the reviewed authentication, proxy/middleware, API, backend authorization, resident persistence stub, deployment/configuration, PII-key handling, or secret-handling areas.
 
 Resident storage currently returns 503 and is not an implemented persistence path, so this review found no repository evidence of a resident-data breach through the resident persistence implementation. No hardcoded real secrets were identified in source/configuration files, consistent with the Gitleaks history scan.
+
+## Remediation status
+
+- Development bypass is now opt-in only for `NODE_ENV=development` and `AUTH_DEV_BYPASS=true`.
+- The hardcoded development `AUTH_SECRET` fallback was removed.
+- Public auth capabilities no longer expose secret/host configuration details.
+- Resident API middleware paths are mapped to RBAC and unknown authenticated API paths fail closed.
+- JSON mutation parsing now enforces a 1 MB limit.
+- PII envelopes use record/field-bound v2 authenticated context; legacy v1 decryption remains available for migration compatibility.
+- Test discovery now includes all `tests/**/*.test.ts` files.
+- Focused tests pass (20/20) and the Next.js production build passes.

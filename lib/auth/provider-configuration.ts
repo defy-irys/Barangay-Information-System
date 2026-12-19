@@ -33,13 +33,13 @@ export function getAuthCapabilities(): AuthCapabilities {
     secretConfigured: Boolean(process.env.AUTH_SECRET),
     hostTrusted:
       process.env.AUTH_TRUST_HOST === "true" ||
-      process.env.NODE_ENV !== "production",
+      process.env.NODE_ENV === "development",
     oidcConfigured: configuredValues === oidcValues.length,
     oidcPartiallyConfigured: configuredValues > 0 && configuredValues < oidcValues.length,
     oidcMfaConfigured: getAllowedOidcMfaMethods().length > 0,
     credentialsEnabled: false,
     developmentBypassEnabled:
-      process.env.NODE_ENV !== "production" &&
-      process.env.AUTH_DEV_BYPASS !== "false",
+      process.env.NODE_ENV === "development" &&
+      process.env.AUTH_DEV_BYPASS === "true",
   };
 }

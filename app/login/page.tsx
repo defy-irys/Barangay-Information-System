@@ -21,11 +21,10 @@ import {
 } from "@/lib/auth/rbac";
 
 interface AuthCapabilities {
-  secretConfigured: boolean;
-  hostTrusted: boolean;
   oidcConfigured: boolean;
   oidcPartiallyConfigured: boolean;
   oidcMfaConfigured: boolean;
+  signInAvailable: boolean;
   credentialsEnabled: boolean;
   developmentBypassEnabled: boolean;
 }
@@ -272,14 +271,10 @@ export default function AdminLoginPage() {
                 {authSetupError ||
                   (authCapabilities?.oidcPartiallyConfigured
                     ? "Organization SSO configuration is incomplete. Sign-in is unavailable until all required settings are provided."
-                    : !authCapabilities?.secretConfigured
-                      ? "Authentication is not configured. Set AUTH_SECRET and configure an identity provider before enabling sign-in."
-                      : !authCapabilities.hostTrusted
-                        ? "Set AUTH_TRUST_HOST=true only after the production proxy validates and overwrites Host headers."
-                      : authCapabilities.oidcConfigured &&
-                          !authCapabilities.oidcMfaConfigured
-                        ? "Organization SSO needs an approved MFA method claim before sign-in is enabled."
-                      : authCapabilities.oidcConfigured
+                    : authCapabilities?.oidcConfigured &&
+                        !authCapabilities.oidcMfaConfigured
+                      ? "Organization SSO needs an approved MFA method claim before sign-in is enabled."
+                      : authCapabilities?.oidcConfigured
                         ? "Organization SSO is configured with MFA enforcement. Email/password sign-in stays disabled until the database account store is connected."
                         : "No sign-in provider is configured. Configure OIDC or connect the database account store before enabling sign-in.")}
               </p>
@@ -336,10 +331,7 @@ export default function AdminLoginPage() {
               </button>
             </form>
 
-            {authCapabilities?.secretConfigured &&
-              authCapabilities.hostTrusted &&
-              authCapabilities.oidcConfigured &&
-              authCapabilities.oidcMfaConfigured && (
+            {authCapabilities?.signInAvailable && (
                 <button
                   type="button"
                   onClick={handleOidcSignIn}

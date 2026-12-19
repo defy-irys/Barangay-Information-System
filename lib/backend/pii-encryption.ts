@@ -1,11 +1,24 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 const ENCRYPTION_KEY_ENV = "BIMS_PII_ENCRYPTION_KEY";
-const ENVELOPE_VERSION = "v1";
+const LEGACY_ENVELOPE_VERSION = "v1";
+const ENVELOPE_VERSION = "v2";
 const KEY_BYTES = 32;
 const IV_BYTES = 12;
 const AUTH_TAG_BYTES = 16;
-const AUTHENTICATED_CONTEXT = Buffer.from("bims-pii:v1", "utf8");
+const LEGACY_AUTHENTICATED_CONTEXT = Buffer.from("bims-pii:v1", "utf8");
+
+export interface PiiEncryptionContext {
+  recordId: string;
+  field: string;
+}
+
+function authenticatedContext(context: PiiEncryptionContext): Buffer {
+  if (!context.recordId || !context.field) {
+    throw new Error("PII encryption context requires recordId and field.");
+  }
+  return Buffer.from(`bims-pii:v2:${context.recordId}:${context.field}`, "utf8");
+}
 
 function getEncryptionKey(): Buffer {
   const encodedKey = process.env[ENCRYPTION_KEY_ENV];
@@ -24,10 +37,13 @@ function getEncryptionKey(): Buffer {
   return key;
 }
 
-export function encryptPii(value: string): string {
+export function encryptPii(
+  value: string,
+  context: PiiEncryptionContext,
+): string {
   const iv = randomBytes(IV_BYTES);
   const cipher = createCipheriv("aes-256-gcm", getEncryptionKey(), iv);
-  cipher.setAAD(AUTHENTICATED_CONTEXT);
+  cipher.setAAD(authenticatedContext(context));
   const ciphertext = Buffer.concat([
     cipher.update(value, "utf8"),
     cipher.final(),
@@ -42,11 +58,14 @@ export function encryptPii(value: string): string {
   ].join(".");
 }
 
-export function decryptPii(envelope: string): string {
+export function decryptPii(
+  envelope: string,
+  context?: PiiEncryptionContext,
+): string {
   const [version, encodedIv, encodedTag, encodedCiphertext, ...extra] =
     envelope.split(".");
   if (
-    version !== ENVELOPE_VERSION ||
+    (version !== ENVELOPE_VERSION && version !== LEGACY_ENVELOPE_VERSION) ||
     !encodedIv ||
     !encodedTag ||
     encodedCiphertext === undefined ||
@@ -62,8 +81,16 @@ export function decryptPii(envelope: string): string {
     throw new Error("PII ciphertext has an invalid envelope.");
   }
 
+  if (version === ENVELOPE_VERSION && !context) {
+    throw new Error("PII decryption requires recordId and field context.");
+  }
+
+  const aad =
+    version === LEGACY_ENVELOPE_VERSION
+      ? LEGACY_AUTHENTICATED_CONTEXT
+      : authenticatedContext(context as PiiEncryptionContext);
   const decipher = createDecipheriv("aes-256-gcm", getEncryptionKey(), iv);
-  decipher.setAAD(AUTHENTICATED_CONTEXT);
+  decipher.setAAD(aad);
   decipher.setAuthTag(authenticationTag);
   return Buffer.concat([
     decipher.update(ciphertext),

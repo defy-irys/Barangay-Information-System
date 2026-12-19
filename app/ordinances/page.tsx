@@ -443,7 +443,7 @@ function ContentEditor({
     { icon: Italic, cmd: "italic", label: "Italic" },
     { icon: Underline, cmd: "underline", label: "Underline" },
     { sep: true },
-    { icon: Heading2, cmd: "formatBlock", arg: "H3", label: "Heading" },
+    { icon: Heading2, cmd: "formatBlock", arg: "H2", label: "Heading" },
     { icon: List, cmd: "insertUnorderedList", label: "Bullet list" },
     { icon: ListOrdered, cmd: "insertOrderedList", label: "Numbered list" },
     { sep: true },

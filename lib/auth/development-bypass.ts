@@ -5,7 +5,7 @@ export const DEVELOPMENT_BYPASS_SCOPE_ID =
 
 export function isDevelopmentBypassEnabled(): boolean {
   return (
-    process.env.NODE_ENV !== "production" &&
-    process.env.AUTH_DEV_BYPASS !== "false"
+    process.env.NODE_ENV === "development" &&
+    process.env.AUTH_DEV_BYPASS === "true"
   );
 }

@@ -154,6 +154,7 @@ const ROUTE_MODULE_ALIASES: Record<string, AdminModuleId> = {
   "/kpisbh": "helpdesk",
   "/bams": "assets",
   "/bgadpbms": "gad",
+  "/api/v1/residents": "inhabitants",
 };
 
 export function getModuleReadPermissionForPath(
@@ -168,6 +169,21 @@ export function getModuleReadPermissionForPath(
     )?.id;
 
   return moduleId ? modulePermission(moduleId, "read") : null;
+}
+
+export function getModulePermissionForPath(
+  pathname: string,
+  method: string,
+): AdminPermission | null {
+  if (pathname.startsWith("/api/v1/residents")) {
+    if (method === "GET") return "inhabitants:read";
+    if (method === "POST") return "inhabitants:create";
+    if (method === "PATCH") return "inhabitants:update";
+    return null;
+  }
+
+  if (method !== "GET") return null;
+  return getModuleReadPermissionForPath(pathname);
 }
 
 export function getAccessibleModules(role: AdminRoleId) {

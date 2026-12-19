@@ -3,7 +3,6 @@ import type { OIDCConfig } from "next-auth/providers";
 import Credentials from "next-auth/providers/credentials";
 import { NextResponse } from "next/server";
 import { normalizeBarangayScopeIds } from "@/lib/auth/access-attributes";
-import { createAdminCredentialsProvider } from "@/lib/auth/credentials-provider";
 import {
   DEVELOPMENT_BYPASS_PROVIDER_ID,
   DEVELOPMENT_BYPASS_SCOPE_ID,
@@ -11,7 +10,7 @@ import {
   isDevelopmentBypassEnabled,
 } from "@/lib/auth/development-bypass";
 import {
-  getModuleReadPermissionForPath,
+  getModulePermissionForPath,
   hasPermission,
   isAdminRoleId,
 } from "@/lib/auth/rbac";
@@ -52,9 +51,10 @@ function getOidcProvider(): OIDCConfig<AdminOidcProfile> | null {
     issuerUrl.password ||
     issuerUrl.search ||
     issuerUrl.hash ||
-    (process.env.NODE_ENV === "production" && issuerUrl.protocol !== "https:")
+    ((process.env.NODE_ENV !== "development" && process.env.NODE_ENV !== "test") &&
+      issuerUrl.protocol !== "https:")
   ) {
-    throw new Error("AUTH_OIDC_ISSUER must be a clean HTTPS issuer URL in production.");
+    throw new Error("AUTH_OIDC_ISSUER must be a clean HTTPS issuer URL outside local development.");
   }
 
   const roleClaim = process.env.AUTH_OIDC_ROLE_CLAIM || "role";
@@ -91,7 +91,6 @@ function getOidcProvider(): OIDCConfig<AdminOidcProfile> | null {
 }
 
 const oidcProvider = getOidcProvider();
-const credentialsProvider = createAdminCredentialsProvider(null);
 const developmentBypassProvider = isDevelopmentBypassEnabled()
   ? Credentials({
       id: DEVELOPMENT_BYPASS_PROVIDER_ID,
@@ -128,17 +127,8 @@ function isPublicPath(pathname: string): boolean {
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  ...(process.env.AUTH_SECRET
-    ? {}
-    : process.env.NODE_ENV !== "production"
-      ? {
-          secret:
-            "bis-development-only-secret-not-for-production-use",
-        }
-      : {}),
   ...(process.env.AUTH_TRUST_HOST === "true" ? { trustHost: true } : {}),
   providers: [
-    credentialsProvider,
     ...(oidcProvider ? [oidcProvider] : []),
     ...(developmentBypassProvider ? [developmentBypassProvider] : []),
   ],
@@ -212,7 +202,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const role = user?.role;
       if (
         isDevelopmentBypassEnabled() &&
-        user?.id === "development-bypass"
+        user?.id === DEVELOPMENT_BYPASS_USER_ID
       ) {
         return true;
       }
@@ -234,7 +224,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return NextResponse.redirect(loginUrl);
       }
 
-      const requiredPermission = getModuleReadPermissionForPath(pathname);
+      const requiredPermission = getModulePermissionForPath(
+        pathname,
+        request.method,
+      );
       if (requiredPermission && !hasPermission(role, requiredPermission)) {
         if (pathname.startsWith("/api/")) {
           return Response.json(
@@ -244,6 +237,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         return NextResponse.redirect(new URL("/?access=denied", request.url));
+      }
+      if (pathname.startsWith("/api/") && !requiredPermission) {
+        return Response.json(
+          { error: { code: "FORBIDDEN", message: "This API route is not authorized." } },
+          { status: 403, headers: { "Cache-Control": "no-store" } },
+        );
       }
 
       return true;
